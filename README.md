@@ -87,9 +87,9 @@ python scripts/create_summary_figure.py
 ```bash
 python experiments/experiment_1_enhanced.py
 ```
-- Network: Watts-Strogatz (n=1000, k=10, p=0.1)
+- Network: Watts-Strogatz ($n=1000, k=10, p=0.1$)
 - Seeds: 50 per narrative
-- Infection probability: β=0.3
+- Infection probability: $/beta=0.3$
 - Tracks metrics over time during diffusion
 
 **Output:**
@@ -112,7 +112,7 @@ Compares ER, BA, WS, and SBM topologies.
 python experiments/parameter_sensitivity.py
 ```
 Tests effects of:
-- Infection probability β (0.1 to 0.5)
+- Infection probability $/beta$ (0.1 to 0.5)
 - Initial opinion skew (30-70 to 70-30)
 
 **Output:**
@@ -242,14 +242,14 @@ config = {
 2. Select seed nodes for narratives A and B
 3. At each timestep:
    - Active nodes attempt to infect neutral neighbors
-   - Infection succeeds with probability β
+   - Infection succeeds with probability $/beta$
    - If exposed to both narratives, node randomly chooses one
 4. Continue until no new adoptions occur
 5. Calculate final polarization metrics
 
 ### Metrics Calculation
 
-- **Modularity**: Q = (1/2m) Σ[Aij - (di·dj)/2m]δ(ci, cj)
+- **Modularity**: $Q = \frac{1}{2m} \sum_{i,j} [A_{ij} - \frac{d_i \cdot d_j}{2m}] \delta(c_i, c_j)$
 - **Assortativity**: Pearson correlation of opinions on connected nodes
 - **Homophily**: Average fraction of same-opinion neighbors
 - **RWC**: P(stay in group) - P(cross to other group) via random walks
