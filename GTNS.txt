@@ -1,0 +1,569 @@
+﻿Community Detection and Ideological Polarization
+Modeling Echo Chamber Formation through Competing Information Diffusion in Social
+
+Networks
+
+Pranav Jayanandan Praphpreet Setia
+
+CS-4231: Graph Theory and Network Science
+
+November 8, 2025
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 1 / 23
+
+
+
+Outline
+
+1 Introduction and Motivation
+
+2 Problem Statement and Research Objectives
+
+3 Literature Review
+
+4 Proposed Methodology
+
+5 Planned Experiments
+
+6 Expected Outcomes and Contributions
+
+7 Conclusion
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 2 / 23
+
+
+
+The Paradox of Connected Society
+
+The Promise:
+Social media connects billions globally
+
+Access to diverse perspectives
+
+Democratic information exchange
+
+”Global village” of shared understanding
+
+The Reality:
+Group A Group B
+
+Increasing societal polarization
+
+Formation of isolated ideological groups Polarized network structure
+Spread of misinformation
+
+Erosion of consensus on basic facts
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 3 / 23
+
+
+
+Real-World Impact
+
+Recent Events Shaped by Polarization
+Political: 2016 US Election, Brexit referendum, Capitol riots (2021)
+
+Public Health: COVID-19 vaccine hesitancy, anti-vaccination movements
+
+Social Justice: George Floyd protests, Yellow Vest movement in France
+
+Environmental: Climate change denial communities
+
+The Cost of Polarization
+Legislative gridlock and policy instability
+
+Erosion of democratic norms and trust
+
+Public health crises (measles outbreaks 2014-2015)
+
+Violent conflicts and social unrest
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 4 / 23
+
+
+
+The Filter Bubble Phenomenon
+Eli Pariser’s Theory (2011):
+
+Recommendation algorithms optimize for
+engagement
+
+Users shown content they’re likely to agree Prior
+Beliefs
+
+with
+
+Creates ”echo chambers” of similar opinions User
+External filtering → information isolation
+
+Contributing Factors: Algorithm
+
+Confirmation Bias: Seeking information that Shown Hidden
+
+confirms beliefs Aligned Opposing
+Content Views
+
+Homophily: Connecting with similar individuals
+
+Algorithmic Curation: Personalized content
+feeds Algorithmic filtering reinforces existing beliefs
+
+Pranav JaySanoancdainalPrIanphflpureeetnSecteia:(COS-4p23in1:iGornapsh Tshheoarypaendd NEbectywhornCkheSactmiwebnecores)r&kPolarization November 8, 2025 5 / 23
+
+connections
+
+
+
+Research Question
+
+Central Question
+How do echo chambers emerge in social media networks when two conflicting pieces of
+information (posts, narratives, memes) spread simultaneously?
+
+Sub-questions:
+Key Challenges:
+
+1 How does network topology affect echo
+Echo chambers are vaguely defined in
+
+chamber formation?
+literature
+
+2 Which diffusion mechanisms best model
+Multiple competing metrics for
+
+real polarization?
+polarization
+
+3 Can we quantify ”echo chamber strength”
+Complex interplay of network structure
+
+rigorously?
+and dynamics
+
+4 Do emergent opinion clusters align with
+Need for computational validation
+
+natural communities?
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 6 / 23
+
+
+
+Research Objectives
+
+1 Develop a Computational Framework
+Model social media as a network with realistic topology
+Implement competing information diffusion processes
+Measure emergent polarization quantitatively
+
+2 Establish Rigorous Echo Chamber Metrics
+Combine structural measures (modularity, homophily)
+Incorporate opinion dynamics (random walk controversy)
+Validate against community detection algorithms
+
+3 Conduct Systematic Experiments
+Compare random, scale-free, and small-world topologies
+Analyze sensitivity to diffusion parameters
+Study intervention strategies (counter-narratives, rewiring)
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 7 / 23
+
+
+
+Polarization Measures: State of the Art
+
+Measure Level Definitio∑n
+Homophily Node/Network H = ∑v ds(v)(v) (fraction of same-group
+
+v d(v)
+
+neighbors∑)
+Modularity Network Q = 1
+
+ij(Aij −
+di dj )δ(c
+
+2m 2 i , cj) (community
+m
+
+strength)
+
+RWC Node/Network Random walk controversy: probability of
+stayin∑g in same group
+
+Polarization Network Pz = i (zi −mean(z))2 (opinion variance)
+
+Our Approach
+Combine multiple metrics into a composite echo chamber score validated against ground-truth
+community detection
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 8 / 23
+
+
+
+Key Findings from Literature
+Interian et al. (2023):
+
+Comprehensive review of 78 papers on Garimella et al. (2018):
+
+network polarization RWC measure outperforms others for
+
+Homophily, modularity, RWC most used controversy detection
+
+measures Twitter retweet networks highly polarized
+
+Edge additions can reduce polarization Bridging opposing views can reduce RWC
+(minimum intervention principle) score
+
+Chitra & Musco (2019): Research Gaps:
+
+Network administrator dynamics model Limited study of competing diffusion
+filter bubbles processes
+
+Reddit: 700× polarization increase with Most work on single opinion dynamics
+50% edge reweighting Need for integrated framework combining
+Stochastic block models exhibit ”fragile structure and dynamics
+consensus”
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 9 / 23
+
+
+
+Methodological Framework
+
+1. Graph 2. Opinion 3. Informa-
+Construction Initialization tion Diffusion
+
+6. Validation 5. Community 4. Echo Cham-
+& Analysis Detection ber Metrics
+
+Implementation: Python with NetworkX, python-louvain, EoN (Epidemics on Networks)
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 10 / 23
+
+
+
+Phase 1: Graph Construction
+
+Network Topologies Under Consideration
+1 Erdős-Rényi Random Graphs (Baseline)
+
+G (n, p): n nodes, each edge exists with probability p
+Unrealistic but provides controlled comparison
+
+2 Barabási-Albert Scale-Free Networks (Influencer Model)
+Preferential attachment: P(ki ) ∝ ki
+Models hubs (influencers) and power-law degree distribution
+Realistic for Twitter, YouTube follower networks
+
+3 Watts-Strogatz Small-World Networks (Recommended)
+High clustering + short average path length
+Local neighborhoods + random long-range connections
+Best matches real social network properties
+
+Parameters: n = 1000− 5000 nodes, average degree ⟨k⟩ = 10− 30
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 11 / 23
+
+
+
+Phase 2: Opinion Initialization
+
+Binary Opinion Model (Simplest):
+Assign si ∈ {−1,+1} (against/for)
+
+Initial distribution: 50-50 or skewed (e.g., 30-70)
+
+Seed nodes: high-degree vertices or random
+
+Continuous Opinion Model (Advanced):
+si ∈ [−1,+1]: nuanced belief spectrum
+
+Friedkin-Johnsen or DeGroot dynamics
+
+Provides analytical polarization scores Pz∗
+Initial seeding
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 12 / 23
+
+
+
+Phase 3: Information Diffusion Models
+
+Candidate Models
+1 Independent Cascade (IC)
+
+Infected node activates each neighbor with probability p (once)
+Simple, widely used in viral marketing literature
+
+2 SIR (Susceptible-Infected-Recovered)
+Nodes transition: S → I (rate β), I → R (rate γ)
+Models transient influence (people stop sharing after time)
+
+3 Bounded Confidence Model
+Nodes only interact if opinion difference < ϵ
+Captures selective exposure and biased assimilation
+Can model how small biases cause long-term divergence
+
+4 Friedkin-Johnsen Dynamics (Analytical)
+Continuous opinion update until equilibrium
+Closed-form polarization: Pz∗ = sT (L+ I )−2s
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 13 / 23
+
+
+
+Competing Diffusion: The Key Innovation
+
+Traditional Models:
+Single opinion/information spreads
+
+t = 0: Seeds
+Studies final adoption or polarization
+
+Our Approach:
+Two conflicting narratives spread
+simultaneously
+Nodes exposed to both, adopt based on: t = T : Clusters
+
+Innate bias si
+Neighbor influence
+Timing of exposure
+
+Echo chambers
+Models real online discourse (e.g., vaccine emerge
+
+debate)
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 14 / 23
+
+
+
+Phase 4: Echo Chamber Strength Metrics
+
+Metric Interpretation Range
+
+Modularity Q Strength∑of partition into dense communities [−0.5, 1]
+Q = 1
+
+ij(Aij −
+di dj )δ(c
+2m i , cj)2m
+
+Assortativity r Corre∑lation of opinions on connected nodes [−1, 1]
+e (xi−x̄)(xj−x̄)
+
+r =
+σ2m
+
+Node Homophily hi Fraction of same-opinion neighbors [0, 1]
+d
+
+h s(i)(i)
+i = d(i)
+
+RWC Score Probability random walk stays in group [−1, 1]
+RWC = P[start=end group]− P[cross]
+
+Opinion Diversity Fraction of opposite-opinion neighbors [0, 1]
+
+Composite Score
+Define echo chamber as: Q > 0.3 AND r > 0.5 AND RWC > 0.6
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 15 / 23
+
+
+
+Phase 5 & 6: Validation via Community Detection
+
+Community Detection Algorithms:
+1 Louvain Method Validation Logic
+
+Fast, hierarchical modularity optimization 1 Run diffusion → opinion clusters form
+Detects multi-scale communities
+
+2 Run Louvain on graph structure alone
+Time: O(n log n)
+
+(ignore opinions)
+2 Girvan-Newman
+
+3
+Edge betweenness-based Compare: Do structural communities
+Interpretable dendrograms match opinion groups?
+Time: O(m2n) (slower) 4 High NMI ⇒ echo chambers are
+
+structurally embedded, not just
+Comparison Metrics: opinion-based
+
+Normalized Mutual Information (NMI)
+
+Adjusted Rand Index (ARI)
+NMI
+
+If NMI(opinion, community) ≈ 1, echo Opinion Community
+
+chambers confirmed
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 16 / 23
+
+
+
+Experimental Design: Overview
+
+1 Baseline Experiment
+Small-world network, 1000 nodes, IC diffusion, 50-50 initial opinions
+Establish that polarization emerges from competing diffusion
+
+2 Topology Comparison
+Random vs Scale-Free vs Small-World
+Hypothesis: Scale-free most polarization (influencer effect)
+
+3 Parameter Sensitivity
+Vary infection probability p, seed count, opinion skew
+Identify critical thresholds for echo chamber formation
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 17 / 23
+
+
+
+Experiment 1: Baseline Polarization Emergence
+
+Setup
+Network: Watts-Strogatz, n = 1000, k = 10, rewiring prob p = 0.1
+
+Initial: 50 random seeds per narrative (5% each)
+
+Diffusion: Independent Cascade, β = 0.3 (30% infection prob)
+
+Duration: Until steady state (no new adoptions)
+
+Measurements:
+Plot Q(t), r(t), RWC(t) over time
+Visualize final network with node colors = opinions
+Compute final homophily distribution
+
+Expected Outcome:
+Q rises from ∼ 0 to > 0.4
+r increases to > 0.6 (strong assortativity)
+Clear visual clustering in graph layout
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 18 / 23
+
+
+
+Experiment 2: Topology Comparison
+
+Topology Properties Polarization Hypothesis Rationale
+
+Random Low clustering Lowest No local structure
+(ER) Short paths to reinforce opinions
+
+Scale-Free Hubs Highest Influencers dominate,
+(BA) Power-law P(k) drive group formation
+
+Small-World High clustering Moderate-High Local reinforcement
+(WS) Short paths + global reach
+
+Method:
+Generate 10 instances of each topology (n = 2000, ⟨k⟩ = 15)
+
+Run identical diffusion process
+
+Compare average Q, r , RWC across topologies
+
+Statistical test: ANOVA or Kruskal-Wallis
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 19 / 23
+
+
+
+Expected Results
+
+1 Quantitative Framework
+Reproducible computational model for echo chamber emergence
+Open-source codebase with documented experiments
+
+2 Topology Insights
+Scale-free networks most susceptible to polarization
+Small-world networks balance local clustering + global reach
+Random graphs provide lower bound on polarization
+
+3 Critical Thresholds
+Identify parameter ranges where polarization emerges
+E.g., ”Polarization occurs when β > 0.4 and initial skew < 70%”
+
+4 Validation of Literature
+Confirm NMI between opinion clusters and structural communities
+Empirical support for filter bubble theory
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 20 / 23
+
+
+
+Contributions to the Field
+
+Novel Aspects
+Competing Diffusion: Most literature studies single opinion spread; we model two
+conflicting narratives
+
+Integrated Metrics: Combine structural (Q, H) and dynamical (RWC, Pz) measures
+
+Validation Pipeline: Systematic comparison with community detection (NMI)
+
+Broader Impact
+Inform platform design to mitigate echo chambers
+
+Policy implications for social media regulation
+
+Educational tool for teaching network science and polarization
+
+Potential Extensions
+Real-world data (Twitter, Reddit) for validation
+
+Longitudinal studies of polarization dynamics
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 21 / 23
+
+Integration with NLP for content-based opinion inference
+
+
+
+Summary
+
+Key Takeaways
+1 Polarization in social media is a pressing real-world problem
+2 Echo chambers emerge from interplay of network structure and information dynamics
+3 Our framework combines:
+
+Realistic network topologies
+Competing opinion diffusion
+Rigorous quantitative metrics
+Validation via community detection
+
+4 Expected to yield insights on topology effects, critical thresholds, and intervention
+strategies
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 22 / 23
+
+
+
+References I
+
+Interian, R., et al. (2023). Network polarization, filter bubbles, and echo chambers: An annotated review.
+arXiv:2207.13799.
+
+Chitra, U., & Musco, C. (2019). Understanding filter bubbles and polarization in social networks.
+arXiv:1906.08772.
+
+Garimella, K., et al. (2018). Quantifying controversy on social media. ACM Trans. Soc. Comput., 1(1).
+
+Friedkin, N.E., & Johnsen, E.C. (1990). Social influence and opinions. J. Math. Sociol., 15(3-4).
+
+Blondel, V.D., et al. (2008). Fast unfolding of communities in large networks. J. Stat. Mech.
+
+Watts, D.J., & Strogatz, S.H. (1998). Collective dynamics of ’small-world’ networks. Nature, 393.
+
+Barabási, A.-L., & Albert, R. (1999). Emergence of scaling in random networks. Science, 286.
+
+Pariser, E. (2011). The Filter Bubble: What the Internet Is Hiding from You. Penguin.
+
+Pranav Jayanandan Praphpreet Setia (CS-4231: Graph Theory and NEectwhorCkhSacmiebnecres)& Polarization November 8, 2025 23 / 23

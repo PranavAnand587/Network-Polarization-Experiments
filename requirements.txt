@@ -1,0 +1,8 @@
+networkx
+numpy
+pandas
+matplotlib
+python-louvain
+scipy
+seaborn
+scikit-learn

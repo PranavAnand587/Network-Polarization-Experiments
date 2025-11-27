@@ -1,0 +1,7 @@
+{
+    "n": 1000,
+    "seeds_per_side": 50,
+    "beta": 0.3,
+    "repeats": 10,
+    "base_seed": 100
+}
