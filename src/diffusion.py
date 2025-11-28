@@ -8,7 +8,7 @@ class CompetingDiffusionModel:
     """
     
     @staticmethod
-    def simulate_independent_cascade(G, seeds_A, seeds_B, beta, record_times=True, rng_seed=None, track_metrics=False):
+    def simulate_independent_cascade(G, seeds_A, seeds_B, beta, record_times=True, rng_seed=None, track_metrics=False, latent_opinions=None):
         """
         Simulates Independent Cascade with two competing narratives A and B.
         
@@ -20,6 +20,8 @@ class CompetingDiffusionModel:
             record_times (bool): Whether to return history of spread.
             rng_seed (int, optional): Random seed.
             track_metrics (bool): If True, calculate metrics at each step (slower).
+            latent_opinions (dict, optional): node_id -> opinion (1 or 2). If provided,
+                                            nodes resist opposing narratives (beta reduced by 50%).
             
         Returns:
             tuple: (final_state, history)
@@ -32,16 +34,8 @@ class CompetingDiffusionModel:
         status = {node: 0 for node in G.nodes()}
         
         # Initialize seeds
-        # If a node is in both, we can flip a coin or prioritize one. 
-        # For simplicity, let's assume disjoint or A wins ties (or random).
-        # Let's handle overlap by random assignment if needed, but usually inputs are disjoint.
-        
         active_A = set(seeds_A)
         active_B = set(seeds_B)
-        
-        # Handle potential overlap in seeds (first come first served or random?)
-        # Let's assign A then B, overwriting if B claims it? 
-        # Better: strictly disjoint sets for simulation logic.
         
         for node in active_A:
             status[node] = 1
@@ -85,17 +79,18 @@ class CompetingDiffusionModel:
             new_active_A = set()
             new_active_B = set()
             
-            # Candidates for activation
-            # We need to handle the case where a node is exposed to BOTH A and B in the same step.
-            # It should adopt one based on some probability (e.g. 0.5).
-            
             potential_activations = {} # node -> list of 'A' or 'B' exposures
             
             # Process A spread
             for node in active_A:
                 for neighbor in G.neighbors(node):
                     if status[neighbor] == 0:
-                        if rng.random() < beta:
+                        # Confirmation bias check
+                        prob = beta
+                        if latent_opinions and latent_opinions.get(neighbor) == 2:
+                            prob *= 0.5  # Resist opposing narrative
+                            
+                        if rng.random() < prob:
                             if neighbor not in potential_activations:
                                 potential_activations[neighbor] = []
                             potential_activations[neighbor].append(1)
@@ -104,21 +99,35 @@ class CompetingDiffusionModel:
             for node in active_B:
                 for neighbor in G.neighbors(node):
                     if status[neighbor] == 0:
-                        if rng.random() < beta:
+                        # Confirmation bias check
+                        prob = beta
+                        if latent_opinions and latent_opinions.get(neighbor) == 1:
+                            prob *= 0.5  # Resist opposing narrative
+                            
+                        if rng.random() < prob:
                             if neighbor not in potential_activations:
                                 potential_activations[neighbor] = []
                             potential_activations[neighbor].append(2)
             
             # Resolve activations
             for node, exposures in potential_activations.items():
-                if status[node] != 0: continue # Already activated in this step (shouldn't happen with logic above)
+                if status[node] != 0: continue
                 
                 has_A = 1 in exposures
                 has_B = 2 in exposures
                 
                 if has_A and has_B:
-                    # Exposed to both, pick one randomly
-                    choice = 1 if rng.random() < 0.5 else 2
+                    # Exposed to both
+                    # If latent opinion exists, bias the choice
+                    p_A = 0.5
+                    if latent_opinions:
+                        bias = latent_opinions.get(node)
+                        if bias == 1:
+                            p_A = 0.8
+                        elif bias == 2:
+                            p_A = 0.2
+                            
+                    choice = 1 if rng.random() < p_A else 2
                     status[node] = choice
                     if choice == 1:
                         new_active_A.add(node)

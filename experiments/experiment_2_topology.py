@@ -42,19 +42,35 @@ def run_experiment(config):
                 G = GraphGenerator.generate_sbm(n=config['n'], sizes=sizes, p_in=0.018, p_out=0.002, seed=seed)
             
             # 2. Opinion Initialization
-            seeds_A = OpinionInitializer.assign_seeds(G, config['seeds_per_side'], strategy='random', seed=seed)
-            remaining_nodes = list(set(G.nodes()) - set(seeds_A))
-            rng = np.random.default_rng(seed)
-            seeds_B = list(rng.choice(remaining_nodes, size=config['seeds_per_side'], replace=False))
+            # Assign latent opinions for confirmation bias
+            latent_opinions = OpinionInitializer.assign_latent_opinions(G, seed=seed)
+            
+            # Pick seeds aligned with latent opinions
+            nodes_1 = [n for n, op in latent_opinions.items() if op == 1]
+            nodes_2 = [n for n, op in latent_opinions.items() if op == 2]
+            
+            # print(f"DEBUG: {topo} run {run_id}: nodes_1={len(nodes_1)}, nodes_2={len(nodes_2)}")
+            
+            if len(nodes_1) < config['seeds_per_side'] or len(nodes_2) < config['seeds_per_side']:
+                print(f"WARNING: Not enough nodes for seeds in {topo}. n1={len(nodes_1)}, n2={len(nodes_2)}")
+                # Fallback: take all available or fill with random
+                # For now, just take what we have
+                seeds_A = list(nodes_1)
+                seeds_B = list(nodes_2)
+            else:
+                rng = np.random.default_rng(seed)
+                seeds_A = list(rng.choice(nodes_1, size=config['seeds_per_side'], replace=False))
+                seeds_B = list(rng.choice(nodes_2, size=config['seeds_per_side'], replace=False))
             
             # 3. Diffusion
             final_state, _ = CompetingDiffusionModel.simulate_independent_cascade(
-                G, seeds_A, seeds_B, beta=config['beta'], record_times=False, rng_seed=seed
+                G, seeds_A, seeds_B, beta=config['beta'], record_times=False, rng_seed=seed,
+                latent_opinions=latent_opinions
             )
             
             # 4. Metrics
             modularity = MetricsCalculator.calculate_modularity(G, final_state)
-            rwc = MetricsCalculator.calculate_rwc(G, final_state, seed=seed)
+            rwc = MetricsCalculator.calculate_rwc(G, final_state, seed=seed, walk_len=5)
             
             results.append({
                 'topology': topo,

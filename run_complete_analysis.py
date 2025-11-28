@@ -17,33 +17,32 @@ def run_script(script_path, description):
     try:
         result = subprocess.run(
             [sys.executable, script_path],
-            cwd=os.path.dirname(os.path.abspath(__file__)) + '/..',
+            cwd=os.path.dirname(os.path.abspath(__file__)),
             capture_output=False,
             text=True
         )
         
         if result.returncode == 0:
-            print(f"✅ {description} completed successfully")
+            print(f"[OK] {description} completed successfully")
             return True
         else:
-            print(f"❌ {description} failed with exit code {result.returncode}")
+            print(f"[FAIL] {description} failed with exit code {result.returncode}")
             return False
     except Exception as e:
-        print(f"❌ Error running {description}: {e}")
+        print(f"[ERROR] Error running {description}: {e}")
         return False
 
 def main():
-    print("""
-    ╔══════════════════════════════════════════════════════════════════╗
-    ║  Community Detection and Ideological Polarization                ║
-    ║  Complete Analysis Pipeline                                      ║
-    ╚══════════════════════════════════════════════════════════════════╝
-    """)
+    print("==================================================================")
+    print("  Community Detection and Ideological Polarization                ")
+    print("  Complete Analysis Pipeline                                      ")
+    print("==================================================================")
     
     pipeline = [
         # Experiments
         ("experiments/experiment_1_enhanced.py", "Experiment 1: Enhanced Baseline (with metrics over time)"),
         ("experiments/experiment_2_topology.py", "Experiment 2: Topology Comparison"),
+        ("experiments/experiment_3_intervention.py", "Experiment 3: Intervention Strategies"),
         
         # Visualizations
         ("scripts/plot_enhanced.py", "Enhanced Plots (diffusion, metrics, statistics)"),
@@ -64,7 +63,7 @@ def main():
     print('='*70)
     
     for description, success in results:
-        status = "✅ SUCCESS" if success else "❌ FAILED"
+        status = "[OK]" if success else "[FAIL]"
         print(f"{status}: {description}")
     
     total = len(results)
@@ -73,7 +72,7 @@ def main():
     print(f"\n{successful}/{total} steps completed successfully")
     
     if successful == total:
-        print("\n🎉 Complete analysis pipeline finished successfully!")
+        print("\nAll analysis steps finished successfully!")
         print("\nGenerated outputs:")
         print("  - data/experiment_1_enhanced_results.csv")
         print("  - data/experiment_1_enhanced_timeseries.csv")
@@ -84,7 +83,7 @@ def main():
         print("  - Check walkthrough.md for detailed results")
         print("  - See README.md for documentation")
     else:
-        print(f"\n⚠️  {total - successful} steps failed. Check output above for details.")
+        print(f"\nWARNING: {total - successful} steps failed. Check output above for details.")
     
     print(f"\n{'='*70}\n")
 

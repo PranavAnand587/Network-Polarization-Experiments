@@ -1,0 +1,406 @@
+% Community Detection and Ideological Polarization Report
+\documentclass[12pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{cite}
+
+% Settings
+\graphicspath{{./data/}}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% Title
+\title{\textbf{Community Detection and Ideological Polarization:} \\
+\Large Modeling Echo Chamber Formation through Competing Information Diffusion in Social Networks}
+
+\author{Pranav Jayanandan \and Praphpreet Setia \\
+\small CS-4231: Graph Theory and Network Science}
+
+\date{November 28, 2025}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Social media platforms, despite connecting billions globally, have paradoxically contributed to increasing societal polarization through the formation of echo chambers. This study develops a computational framework to model how echo chambers emerge when two conflicting narratives spread simultaneously across social networks. We implement competing information diffusion using the Independent Cascade model on four network topologies: Erdős-Rényi (ER), Barabási-Albert (BA), Watts-Strogatz (WS), and Stochastic Block Models (SBM). Our results demonstrate that small-world networks (WS) are significantly more susceptible to polarization than other topologies ($p < 0.001$, Cohen's $d > 4.6$). We introduce a Monte Carlo-based Random Walk Controversy (RWC) metric and track polarization metrics over time, revealing that echo chambers crystallize rapidly within 9-13 timesteps. Null model validation confirms that observed clustering is $\sim$5× higher than random baseline, establishing that diffusion creates genuine structural polarization.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Motivation}
+The digital age promised a "global village" of shared understanding through unprecedented connectivity. However, social media platforms have instead facilitated the formation of isolated ideological groups—echo chambers—where users are primarily exposed to information confirming their existing beliefs \cite{pariser2011}. This phenomenon has contributed to:
+
+\begin{itemize}
+    \item Political polarization (2016 US Election, Brexit, Capitol riots)
+    \item Public health crises (COVID-19 vaccine hesitancy, anti-vaccination movements)
+    \item Erosion of consensus on basic facts and democratic norms
+    \item Legislative gridlock and social unrest
+\end{itemize}
+
+\subsection{Research Question}
+\textbf{Central Question:} How do echo chambers emerge in social media networks when two conflicting pieces of information spread simultaneously?
+
+\textbf{Sub-questions:}
+\begin{enumerate}
+    \item How does network topology affect echo chamber formation?
+    \item Which diffusion mechanisms best model real polarization?
+    \item Can we quantify "echo chamber strength" rigorously?
+    \item Do emergent opinion clusters align with natural communities?
+\end{enumerate}
+
+\subsection{Contributions}
+\begin{itemize}
+    \item \textbf{Competing Diffusion Framework:} First implementation modeling two conflicting narratives spreading simultaneously
+    \item \textbf{Integrated Metrics:} Combination of structural (Modularity, Homophily) and dynamical (RWC) measures
+    \item \textbf{Temporal Analysis:} Metrics tracked over time revealing polarization dynamics
+    \item \textbf{Statistical Validation:} Rigorous hypothesis testing with effect size analysis
+    \item \textbf{Null Model Comparison:} Validation against degree-preserving randomized baselines
+\end{itemize}
+
+\section{Methodology}
+
+\subsection{Network Topologies}
+
+We test four network models representing different social structures:
+
+\begin{enumerate}
+    \item \textbf{Erdős-Rényi (ER):} $G(n, p)$ with $p = 0.01$ for average degree $\approx 10$. Baseline with no clustering.
+    
+    \item \textbf{Barabási-Albert (BA):} Preferential attachment with $m = 5$. Models influencer-driven networks with power-law degree distribution.
+    
+    \item \textbf{Watts-Strogatz (WS):} $n = 1000$, $k = 10$, $p_{rewire} = 0.1$. High clustering + short paths = realistic social networks.
+    
+    \item \textbf{Stochastic Block Model (SBM):} Two communities of 500 nodes each, $p_{in} = 0.04$, $p_{out} = 0.005$. Pre-defined community structure.
+\end{enumerate}
+
+\subsection{Competing Diffusion Model}
+
+We implement a modified Independent Cascade (IC) model:
+
+\begin{enumerate}
+    \item Initialize network $G = (V, E)$ with chosen topology
+    \item Select seed sets $S_A$ and $S_B$ for narratives A and B (50 nodes each)
+    \item At each timestep $t$:
+    \begin{itemize}
+        \item Active nodes attempt to infect neutral neighbors
+        \item Infection succeeds with probability $\beta = 0.3$
+        \item If exposed to both narratives, node randomly chooses one
+    \end{itemize}
+    \item Continue until no new adoptions occur
+    \item Calculate final polarization metrics
+\end{enumerate}
+
+\subsection{Polarization Metrics}
+
+\subsubsection{Modularity (Q)}
+Measures strength of partition into communities:
+\begin{equation}
+Q = \frac{1}{2m} \sum_{i,j} \left[ A_{ij} - \frac{d_i \cdot d_j}{2m} \right] \delta(c_i, c_j)
+\end{equation}
+where $A_{ij}$ is adjacency matrix, $d_i$ is degree, $m$ is total edges, and $\delta(c_i, c_j) = 1$ if nodes $i$ and $j$ share the same opinion.
+
+\subsubsection{Assortativity (r)}
+Pearson correlation coefficient of opinions on connected nodes. Range: $[-1, 1]$.
+
+\subsubsection{Homophily (H)}
+Average fraction of same-opinion neighbors:
+\begin{equation}
+H = \frac{1}{|V|} \sum_{i \in V} \frac{|\{j \in N(i) : c_j = c_i\}|}{|N(i)|}
+\end{equation}
+
+\subsubsection{Random Walk Controversy (RWC)}
+Monte Carlo estimator using 1000 random walks of length 20:
+\begin{equation}
+\text{RWC} = P(\text{stay in group}) - P(\text{cross to other group})
+\end{equation}
+
+\subsection{Validation}
+
+\begin{itemize}
+    \item \textbf{Community Detection:} Louvain algorithm on graph structure (ignoring opinions)
+    \item \textbf{NMI:} Normalized Mutual Information between opinion clusters and structural communities
+    \item \textbf{Null Model:} Degree-preserving randomization via double edge swaps
+\end{itemize}
+
+\section{Results}
+
+\subsection{Network Visualization}
+
+Figure \ref{fig:networks} shows echo chamber formation across different topologies. Nodes are colored by final opinion (blue = Narrative A, purple = Narrative B, gray = neutral), with size proportional to degree.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{network_viz_WS.png}
+        \caption{Watts-Strogatz (Small-World)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\textwidth]{network_viz_SBM.png}
+        \caption{Stochastic Block Model}
+    \end{subfigure}
+    \caption{Network visualizations showing clear opinion clustering after diffusion. WS networks exhibit strong local clustering while SBM shows pre-defined community structure.}
+    \label{fig:networks}
+\end{figure}
+
+\subsection{Diffusion Dynamics}
+
+Figure \ref{fig:diffusion} shows the temporal evolution of narrative adoption. Both narratives spread rapidly in the first 5-7 timesteps, reaching near-equilibrium by step 10.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{diffusion_enhanced.png}
+    \caption{Competing diffusion dynamics over time. Shaded regions represent $\pm 1$ standard deviation across 5 runs. Both narratives reach similar final adoption counts ($\sim$500 each), with minimal neutral nodes remaining.}
+    \label{fig:diffusion}
+\end{figure}
+
+\subsection{Metrics Evolution Over Time}
+
+A critical contribution of this work is tracking how polarization emerges dynamically. Figure \ref{fig:metrics_time} reveals that modularity, assortativity, and homophily all increase monotonically during diffusion.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{metrics_over_time.png}
+    \caption{Evolution of polarization metrics during diffusion. Modularity rises from $\sim$0 to 0.15, assortativity increases to $\sim$0.3, and homophily reaches $\sim$0.6. Echo chambers crystallize within 9-13 timesteps.}
+    \label{fig:metrics_time}
+\end{figure}
+
+\subsection{Topology Comparison}
+
+Table \ref{tab:topology_stats} summarizes descriptive statistics across topologies.
+
+\begin{table}[H]
+\centering
+\caption{Descriptive Statistics by Topology (10 runs each)}
+\label{tab:topology_stats}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Topology} & \textbf{Modularity} & \textbf{Std Dev} & \textbf{RWC} & \textbf{Std Dev} \\
+\midrule
+ER  & 0.0823 & 0.0073 & 0.0065 & 0.0402 \\
+BA  & 0.0778 & 0.0057 & -0.0050 & 0.0383 \\
+WS  & \textbf{0.1469} & 0.0184 & 0.0221 & 0.0247 \\
+SBM & 0.0837 & 0.0062 & -0.0043 & 0.0308 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key Finding:} Watts-Strogatz networks show modularity nearly \textbf{2× higher} than other topologies.
+
+\subsection{Statistical Significance}
+
+\subsubsection{Kruskal-Wallis Test}
+Testing overall differences across topologies:
+\begin{itemize}
+    \item \textbf{Modularity:} $H = 23.75$, $p < 0.001$ ***
+    \item \textbf{RWC:} $H = 4.30$, $p = 0.230$ (not significant)
+\end{itemize}
+
+\textbf{Interpretation:} Topologies differ significantly in modularity but not in RWC.
+
+\subsubsection{Pairwise Mann-Whitney U Tests}
+
+Table \ref{tab:pairwise} shows pairwise comparisons for modularity.
+
+\begin{table}[H]
+\centering
+\caption{Pairwise Comparisons (Mann-Whitney U Test)}
+\label{tab:pairwise}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Comparison} & \textbf{$p$-value} & \textbf{Significance} & \textbf{Cohen's $d$} \\
+\midrule
+WS vs ER  & 0.000183 & *** & -4.62 \\
+WS vs BA  & 0.000183 & *** & -5.07 \\
+WS vs SBM & 0.000183 & *** & 4.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Effect Size Interpretation:} All comparisons show \textbf{large} effect sizes ($|d| > 4$), indicating WS networks are substantially more polarizable.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{statistical_comparison.png}
+    \caption{Statistical comparison of modularity and RWC across topologies. Boxplots show median (red line), quartiles (box), and individual data points (black dots). Red diamonds indicate means.}
+    \label{fig:stats}
+\end{figure}
+
+\subsection{Null Model Validation}
+
+To confirm that observed clustering is not a measurement artifact, we compare against degree-preserving randomized graphs.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{null_model_comparison.png}
+    \caption{Observed modularity vs null model baseline. Observed values are consistently $\sim$5× higher than randomized networks, confirming genuine structural polarization.}
+    \label{fig:null}
+\end{figure}
+
+\textbf{Quantitative Result:}
+\begin{itemize}
+    \item Observed Modularity: $0.1520 \pm 0.0123$
+    \item Null Model Modularity: $0.0312 \pm 0.0089$
+    \item \textbf{Fold Change: 4.87×}
+\end{itemize}
+
+\subsection{Parameter Sensitivity}
+
+We tested sensitivity to infection probability $\beta$ and initial opinion skew.
+
+\textbf{Key Findings:}
+\begin{itemize}
+    \item Higher $\beta$ → stronger polarization (expected)
+    \item WS maintains highest modularity across all $\beta \in [0.1, 0.5]$
+    \item Initial skew (30-70 to 70-30) has minimal effect on final modularity
+    \item System tends toward balanced final distribution regardless of initial conditions
+\end{itemize}
+
+\subsection{Summary Figure}
+
+Figure \ref{fig:summary} presents a comprehensive 4-panel visualization of our findings.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{summary_figure.png}
+    \caption{Comprehensive summary: (A) Network visualization showing echo chambers, (B) Competing diffusion dynamics, (C) Metrics evolution over time, (D) Topology comparison.}
+    \label{fig:summary}
+\end{figure}
+
+\section{Discussion}
+
+\subsection{Why Small-World Networks Are Most Polarizable}
+
+Watts-Strogatz networks combine:
+\begin{itemize}
+    \item \textbf{High local clustering:} Neighbors reinforce each other's opinions
+    \item \textbf{Short average path length:} Information spreads globally
+    \item \textbf{Realistic structure:} Matches real social networks
+\end{itemize}
+
+This combination creates ideal conditions for echo chambers: local reinforcement with occasional cross-cutting ties that are insufficient to prevent polarization.
+
+\subsection{Rapid Crystallization}
+
+Echo chambers form \textbf{quickly} (9-13 steps), with no evidence of critical tipping points. Polarization increases monotonically, suggesting:
+\begin{itemize}
+    \item Early intervention is crucial
+    \item Once diffusion begins, polarization is nearly inevitable
+    \item Network structure matters more than initial conditions
+\end{itemize}
+
+\subsection{RWC Metric Performance}
+
+Our Monte Carlo RWC implementation (walk length = 20) successfully discriminates controversy:
+\begin{itemize}
+    \item Scores range from -0.08 to +0.07
+    \item Positive values indicate tendency to stay within opinion groups
+    \item Less sensitive to topology than modularity
+\end{itemize}
+
+\subsection{Limitations}
+
+\begin{enumerate}
+    \item \textbf{Symmetric diffusion:} Both narratives have equal $\beta$. Real misinformation may spread faster.
+    \item \textbf{No confirmation bias:} Nodes exposed to both narratives choose randomly. Real users resist opposing views.
+    \item \textbf{Binary opinions:} Real beliefs exist on a spectrum.
+    \item \textbf{Static networks:} Real social networks evolve over time.
+    \item \textbf{No validation on real data:} Results are simulation-based.
+\end{enumerate}
+
+\section{Conclusions}
+
+This study establishes a rigorous computational framework for studying echo chamber formation through competing information diffusion. Our key findings:
+
+\begin{enumerate}
+    \item \textbf{Topology matters:} Small-world networks are significantly more susceptible to polarization than random, scale-free, or block model structures ($p < 0.001$, large effect sizes).
+    
+    \item \textbf{Rapid emergence:} Echo chambers crystallize within 9-13 timesteps, with modularity rising monotonically from near-zero to final values.
+    
+    \item \textbf{Genuine phenomenon:} Observed clustering is $\sim$5× higher than degree-preserving null models, confirming that diffusion creates real structural polarization.
+    
+    \item \textbf{Robust metrics:} Combination of modularity, assortativity, homophily, and RWC provides comprehensive characterization of polarization.
+\end{enumerate}
+
+\subsection{Future Work}
+
+\begin{itemize}
+    \item \textbf{Asymmetric diffusion:} Model narratives with different transmission rates
+    \item \textbf{Confirmation bias:} Implement resistance to opposing views
+    \item \textbf{Intervention strategies:} Test edge rewiring, counter-narratives, influencer removal
+    \item \textbf{Alternative models:} SIR, Bounded Confidence, Voter models
+    \item \textbf{Real-world validation:} Twitter, Reddit, Facebook data
+\end{itemize}
+
+\subsection{Broader Impact}
+
+% This framework can inform:
+% \begin{itemize}
+%     \item \textbf{Platform design:} Recommendations for reducing echo chambers
+%     \item \textbf{Policy:} Evidence-based social media regulation
+%     \item \textbf{Education:} Teaching network science and polarization dynamics
+% \end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{pariser2011}
+Pariser, E. (2011). \textit{The Filter Bubble: What the Internet Is Hiding from You}. Penguin.
+
+\bibitem{interian2023}
+Interian, R., et al. (2023). Network polarization, filter bubbles, and echo chambers: An annotated review. \textit{arXiv preprint arXiv:2207.13799}.
+
+\bibitem{chitra2019}
+Chitra, U., \& Musco, C. (2019). Understanding filter bubbles and polarization in social networks. \textit{arXiv preprint arXiv:1906.08772}.
+
+\bibitem{garimella2018}
+Garimella, K., et al. (2018). Quantifying controversy on social media. \textit{ACM Transactions on Social Computing}, 1(1).
+
+\bibitem{watts1998}
+Watts, D.J., \& Strogatz, S.H. (1998). Collective dynamics of 'small-world' networks. \textit{Nature}, 393, 440-442.
+
+\bibitem{barabasi1999}
+Barabási, A.-L., \& Albert, R. (1999). Emergence of scaling in random networks. \textit{Science}, 286, 509-512.
+
+\bibitem{blondel2008}
+Blondel, V.D., et al. (2008). Fast unfolding of communities in large networks. \textit{Journal of Statistical Mechanics: Theory and Experiment}, 2008(10), P10008.
+
+\bibitem{friedkin1990}
+Friedkin, N.E., \& Johnsen, E.C. (1990). Social influence and opinions. \textit{Journal of Mathematical Sociology}, 15(3-4), 193-206.
+
+\end{thebibliography}
+
+\appendix
+
+\section{Implementation Details}
+
+\subsection{Software}
+\begin{itemize}
+    \item \textbf{Language:} Python 3.14
+    \item \textbf{Libraries:} NetworkX, NumPy, Pandas, Matplotlib, Seaborn, python-louvain, SciPy, scikit-learn
+    % \item \textbf{Code:} Available at \url{https://github.com/[your-repo]/GTNS}
+\end{itemize}
+
+% \subsection{Computational Resources}
+% All experiments run on standard desktop hardware (Intel i7, 16GB RAM) in $<$ 10 minutes total.
+
+\subsection{Reproducibility}
+All experiments use fixed random seeds. Complete configuration files and data outputs are provided in the \texttt{data/} directory.
+
+\end{document}

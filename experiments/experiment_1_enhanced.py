@@ -33,10 +33,16 @@ def run_experiment(config):
         )
         
         # 2. Opinion Initialization
-        seeds_A = OpinionInitializer.assign_seeds(G, config['seeds_per_side'], strategy='random', seed=seed)
-        remaining_nodes = list(set(G.nodes()) - set(seeds_A))
+        # Assign latent opinions for confirmation bias
+        latent_opinions = OpinionInitializer.assign_latent_opinions(G, seed=seed)
+        
+        # Pick seeds aligned with latent opinions
+        nodes_1 = [n for n, op in latent_opinions.items() if op == 1]
+        nodes_2 = [n for n, op in latent_opinions.items() if op == 2]
+        
         rng = np.random.default_rng(seed)
-        seeds_B = list(rng.choice(remaining_nodes, size=config['seeds_per_side'], replace=False))
+        seeds_A = list(rng.choice(nodes_1, size=config['seeds_per_side'], replace=False))
+        seeds_B = list(rng.choice(nodes_2, size=config['seeds_per_side'], replace=False))
         
         # Save seed sets for reproducibility
         seed_info = {
@@ -51,7 +57,8 @@ def run_experiment(config):
             beta=config['beta'], 
             record_times=True, 
             rng_seed=seed,
-            track_metrics=True  # Track metrics at each timestep
+            track_metrics=True,  # Track metrics at each timestep
+            latent_opinions=latent_opinions # Enable confirmation bias
         )
         
         # 4. Final Metrics
@@ -61,7 +68,7 @@ def run_experiment(config):
         
         # Debug RWC on first run
         debug_rwc = (run_id == 0)
-        rwc = MetricsCalculator.calculate_rwc(G, final_state, seed=seed, debug=debug_rwc)
+        rwc = MetricsCalculator.calculate_rwc(G, final_state, seed=seed, debug=debug_rwc, walk_len=5)
         
         # Validation: NMI with Louvain
         louvain_partition = ValidationEngine.detect_communities_louvain(G, seed=seed)

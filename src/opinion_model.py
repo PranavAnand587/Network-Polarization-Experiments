@@ -103,3 +103,55 @@ class OpinionInitializer:
             
         else:
             raise ValueError(f"Unknown seeding strategy: {strategy}")
+
+    @staticmethod
+    def assign_latent_opinions(G, seed=None):
+        """
+        Assigns latent opinions (1 or 2) to nodes based on community structure.
+        This simulates homophily: connected nodes are likely to share latent biases.
+        
+        Args:
+            G (nx.Graph): The network.
+            seed (int, optional): Random seed.
+            
+        Returns:
+            dict: node_id -> latent_opinion (1 or 2)
+        """
+        rng = np.random.default_rng(seed)
+        
+        # Detect communities
+        try:
+            partition = community_louvain.best_partition(G, random_state=seed)
+        except:
+            # Fallback for empty/disconnected graphs
+            partition = {n: 0 for n in G.nodes()}
+            
+        # Group communities
+        communities = {}
+        for node, comm_id in partition.items():
+            if comm_id not in communities:
+                communities[comm_id] = []
+            communities[comm_id].append(node)
+            
+        # Assign opinions to communities
+        comm_ids = list(communities.keys())
+        rng.shuffle(comm_ids)
+        
+        latent_opinions = {}
+        split_idx = len(comm_ids) // 2
+        
+        # First half gets opinion 1, second half gets opinion 2
+        # If only 1 community, split nodes randomly
+        if len(comm_ids) == 1:
+            nodes = list(G.nodes())
+            rng.shuffle(nodes)
+            split = len(nodes) // 2
+            for i, node in enumerate(nodes):
+                latent_opinions[node] = 1 if i < split else 2
+        else:
+            for i, cid in enumerate(comm_ids):
+                op = 1 if i < split_idx else 2
+                for node in communities[cid]:
+                    latent_opinions[node] = op
+                    
+        return latent_opinions
